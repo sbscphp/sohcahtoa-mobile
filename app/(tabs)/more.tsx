@@ -205,7 +205,11 @@ export default function MoreScreen() {
             icon: <Judge size={moderateScale(18)} color={colors.primary} variant="Linear" />,
             title: 'Legals',
             subtitle: 'View terms, policies and compliance',
-            onPress: () => router.push('https://www.sohcahtoapayoutbdc.com/terms-of-use-customer'),
+            onPress: () =>
+                router.push(
+                    (process.env.EXPO_PUBLIC_TERMS_URL ||
+                        'https://www.sohcahtoapayoutbdc.com/terms-of-use-customer') as any
+                ),
         },
         {
             icon: <Bookmark size={moderateScale(18)} color={colors.primary} variant="Linear" />,

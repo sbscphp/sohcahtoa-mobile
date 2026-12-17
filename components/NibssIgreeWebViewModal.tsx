@@ -25,11 +25,17 @@ interface NibssIgreeWebViewModalProps {
     onRestartFreshSession?: () => void;
 }
 
+const DEFAULT_ALLOWED_WEBVIEW_DOMAINS = 'nibss-plc.com.ng,clocksurewise.com';
+
+const ALLOWED_WEBVIEW_DOMAINS = (
+    process.env.EXPO_PUBLIC_WEBVIEW_ALLOWED_DOMAINS || DEFAULT_ALLOWED_WEBVIEW_DOMAINS
+)
+    .split(',')
+    .map((domain) => domain.trim().toLowerCase())
+    .filter((domain) => domain.length > 0 && domain !== '*');
+
 export const ALLOWED_WEBVIEW_ORIGINS = [
-    'https://*.nibss-plc.com.ng',
-    'https://nibss-plc.com.ng',
-    'https://*.clocksurewise.com',
-    'https://clocksurewise.com',
+    ...ALLOWED_WEBVIEW_DOMAINS.flatMap((domain) => [`https://*.${domain}`, `https://${domain}`]),
     'sohcahtoa://*',
     'about:blank',
 ];
@@ -45,11 +51,8 @@ export const isUrlAllowed = (url: string): boolean => {
             return false;
         }
         const hostname = parsed.hostname.toLowerCase();
-        return (
-            hostname === 'nibss-plc.com.ng' ||
-            hostname.endsWith('.nibss-plc.com.ng') ||
-            hostname === 'clocksurewise.com' ||
-            hostname.endsWith('.clocksurewise.com')
+        return ALLOWED_WEBVIEW_DOMAINS.some(
+            (domain) => hostname === domain || hostname.endsWith(`.${domain}`)
         );
     } catch {
         return false;
